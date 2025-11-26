@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title> Weather</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="theme-{{ theme }}">
+    <div class="hero">
+        <div class="sky">
+            <div class="sun"></div>
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="rain">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="snow">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <h1> Weather</h1>
+        <form method="get" class="weather-form">
+            {{ form.city }}
+            <label class="mock">
+                {{ form.mock }}
+                <span>Use mock</span>
+            </label>
+            <button type="submit" class="btn">Get Weather</button>
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if weather %}
+            <div class="card">
+                <div class="card-header">
+                    <h2>{{ weather.city }}</h2>
+                    {% if weather.icon %}
+                        <img alt="icon" src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" />
+                    {% endif %}
+                </div>
+                <div class="grid">
+                    <div class="metric"><span class="label">Temperature</span><span class="value">{{ weather.temp }}°C</span></div>
+                    <div class="metric"><span class="label">Condition</span><span class="value">{{ weather.condition }}</span></div>
+                    <div class="metric"><span class="label">Humidity</span><span class="value">{{ weather.humidity }}%</span></div>
+                    <div class="metric"><span class="label">Wind</span><span class="value">{{ weather.wind_speed }} m/s</span></div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="tempChart" height="140"></canvas>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    (function(){
+        const labels = {{ hourly_labels_json|safe }};
+        const temps = {{ hourly_temps_json|safe }};
+        if (!labels.length || !temps.length) return;
+        const ctx = document.getElementById('tempChart');
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Next 6 hours (°C)',
+                    data: temps,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.15)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { grid: { color: 'rgba(0,0,0,0.06)' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
+
