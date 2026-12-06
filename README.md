@@ -42,3 +42,5 @@ python manage.py runserver
 
 
 Tip: pick a valid city name, for example "Chennai".
+
+Made with Django.
