@@ -39,3 +39,6 @@ python manage.py runserver
 - Handles invalid city names, network errors, and missing API key.
 - Basic CSS is included in `static/css/styles.css`.
 
+
+
+Tip: pick a valid city name, for example "Chennai".
