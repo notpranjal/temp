@@ -24,6 +24,9 @@
         <h1> Weather</h1>
         <form method="get" class="weather-form">
             {{ form.city }}
+            {% for message in form.city.errors %}
+                <div class="error" role="alert">{{ message }}</div>
+            {% endfor %}
             <label class="mock">
                 {{ form.mock }}
                 <span>Use mock</span>
