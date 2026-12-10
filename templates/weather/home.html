@@ -46,6 +46,9 @@
                         <img alt="icon" src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" />
                     {% endif %}
                 </div>
+                {% if use_mock %}
+                    <p>Sample weather data</p>
+                {% endif %}
                 <div class="grid">
                     <div class="metric"><span class="label">Temperature</span><span class="value">{{ weather.temp }}°C</span></div>
                     <div class="metric"><span class="label">Condition</span><span class="value">{{ weather.condition }}</span></div>
@@ -72,7 +75,7 @@
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Next 6 hours (°C)',
+                    label: 'Sample temperatures (°C)',
                     data: temps,
                     borderColor: '#2563eb',
                     backgroundColor: 'rgba(37, 99, 235, 0.15)',

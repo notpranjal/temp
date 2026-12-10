@@ -36,6 +36,7 @@ def weather_view(request):
     form = CityForm(request.GET or None)
     weather_data = None
     error_message = None
+    use_mock = False
     theme = 'default'
     hourly_labels = []
     hourly_temps = []
@@ -103,6 +104,7 @@ def weather_view(request):
     context = {
         'form': form,
         'weather': weather_data,
+        'use_mock': use_mock,
         'error': error_message,
         'theme': theme,
         'hourly_labels_json': json.dumps(hourly_labels),
