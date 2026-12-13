@@ -55,13 +55,16 @@
                     <div class="metric"><span class="label">Humidity</span><span class="value">{{ weather.humidity }}%</span></div>
                     <div class="metric"><span class="label">Wind</span><span class="value">{{ weather.wind_speed }} m/s</span></div>
                 </div>
-                <div class="chart-wrap">
-                    <canvas id="tempChart" height="140"></canvas>
-                </div>
+                {% if use_mock %}
+                    <div class="chart-wrap">
+                        <canvas id="tempChart" height="140"></canvas>
+                    </div>
+                {% endif %}
             </div>
         {% endif %}
     </div>
 
+    {% if use_mock %}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
     (function(){
@@ -95,6 +98,7 @@
         });
     })();
     </script>
+    {% endif %}
 </body>
 </html>
 
