@@ -13,6 +13,15 @@ class WeatherResultsTests(SimpleTestCase):
     def setUp(self):
         self.requests = RequestFactory()
 
+    @override_settings(STATIC_URL="/test-static/")
+    def test_stylesheet_uses_the_configured_static_url(self):
+        response = weather_view(self.requests.get(reverse("home")))
+
+        self.assertContains(
+            response, '<link rel="stylesheet" href="/test-static/css/styles.css">',
+            html=True,
+        )
+
     def test_initial_page_does_not_load_the_chart(self):
         response = weather_view(self.requests.get(reverse("home")))
 
