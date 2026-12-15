@@ -23,13 +23,14 @@
     <div class="container">
         <h1> Weather</h1>
         <form method="get" class="weather-form">
+            {{ form.city.label_tag }}
             {{ form.city }}
             {% for message in form.city.errors %}
                 <div class="error" role="alert">{{ message }}</div>
             {% endfor %}
             <label class="mock">
                 {{ form.mock }}
-                <span>Use mock</span>
+                <span>Use sample data</span>
             </label>
             <button type="submit" class="btn">Get Weather</button>
         </form>
