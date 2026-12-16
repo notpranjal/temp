@@ -101,6 +101,12 @@ def weather_view(request):
     elif condition_text:
         theme = 'sunny'
 
+    if form.has_error('city'):
+        form.fields['city'].widget.attrs.update({
+            'aria-invalid': 'true',
+            'aria-describedby': 'city-errors',
+        })
+
     context = {
         'form': form,
         'weather': weather_data,

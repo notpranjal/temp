@@ -25,9 +25,13 @@
         <form method="get" class="weather-form">
             {{ form.city.label_tag }}
             {{ form.city }}
-            {% for message in form.city.errors %}
-                <div class="error" role="alert">{{ message }}</div>
-            {% endfor %}
+            {% if form.city.errors %}
+                <div id="city-errors" class="error" role="alert">
+                    {% for message in form.city.errors %}
+                        <div>{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
             <label class="mock">
                 {{ form.mock }}
                 <span>Use sample data</span>
