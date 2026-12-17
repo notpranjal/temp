@@ -19,8 +19,10 @@ def fetch_weather_for_city(city_name: str):
         'units': 'metric'
     }
     resp = requests.get('https://api.openweathermap.org/data/2.5/weather', params=params, timeout=10)
+    if resp.status_code == 404:
+        raise ValueError('City not found')
     if resp.status_code != 200:
-        raise ValueError('City not found or API error')
+        raise requests.HTTPError('Weather service returned an error', response=resp)
     data = resp.json()
     return {
         'city': data.get('name', city_name),
@@ -87,6 +89,8 @@ def weather_view(request):
                     error_message = str(e)
                 except ValueError:
                     error_message = 'Could not find that city. Please try another.'
+                except requests.HTTPError:
+                    error_message = 'The weather service is unavailable. Please try again later.'
                 except requests.RequestException:
                     error_message = 'Network error while contacting the weather service.'
 

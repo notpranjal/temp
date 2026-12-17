@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
+from requests import Response
 
 from .views import weather_view
 
@@ -74,3 +75,26 @@ class WeatherResultsTests(SimpleTestCase):
         self.assertNotContains(response, CHART_SCRIPT)
         self.assertNotContains(response, '<canvas id="tempChart"')
         fetch.assert_called_once_with("Chennai")
+
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_reports_city_not_found_separately_from_weather_service_errors(self):
+        cases = (
+            (404, "Could not find that city. Please try another."),
+            (401, "The weather service is unavailable. Please try again later."),
+            (429, "The weather service is unavailable. Please try again later."),
+            (503, "The weather service is unavailable. Please try again later."),
+        )
+        for status, message in cases:
+            with self.subTest(status=status):
+                upstream = Response()
+                upstream.status_code = status
+                request = self.requests.get(reverse("home"), {"city": "Chennai"})
+                with patch("weather.views.requests.get", return_value=upstream):
+                    response = weather_view(request)
+
+                self.assertContains(response, message)
+                self.assertNotContains(response, "<h2>Chennai</h2>", html=True)
