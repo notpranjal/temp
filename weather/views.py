@@ -23,15 +23,21 @@ def fetch_weather_for_city(city_name: str):
         raise ValueError('City not found')
     if resp.status_code != 200:
         raise requests.HTTPError('Weather service returned an error', response=resp)
-    data = resp.json()
-    return {
-        'city': data.get('name', city_name),
-        'temp': round(data['main']['temp']),
-        'condition': data['weather'][0]['description'].title(),
-        'humidity': data['main']['humidity'],
-        'wind_speed': data['wind']['speed'],
-        'icon': data['weather'][0].get('icon', ''),
-    }
+    try:
+        data = resp.json()
+        condition = data['weather'][0]
+        return {
+            'city': data.get('name', city_name),
+            'temp': round(data['main']['temp']),
+            'condition': condition['description'].title(),
+            'humidity': data['main']['humidity'],
+            'wind_speed': data['wind']['speed'],
+            'icon': condition.get('icon', ''),
+        }
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError) as exc:
+        raise RuntimeError(
+            'The weather service returned invalid data. Please try again later.'
+        ) from exc
 
 
 def weather_view(request):

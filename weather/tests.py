@@ -98,3 +98,30 @@ class WeatherResultsTests(SimpleTestCase):
 
                 self.assertContains(response, message)
                 self.assertNotContains(response, "<h2>Chennai</h2>", html=True)
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_invalid_weather_response_displays_service_error(self):
+        invalid_bodies = (
+            b"not JSON",
+            b"{}",
+            b"[]",
+            b'{"weather": []}',
+            b'{"weather": [{"description": "clear"}], "main": {"temp": "invalid"}}',
+        )
+        for body in invalid_bodies:
+            with self.subTest(body=body):
+                upstream = Response()
+                upstream.status_code = 200
+                upstream._content = body
+                request = self.requests.get(reverse("home"), {"city": "Chennai"})
+                with patch("weather.views.requests.get", return_value=upstream):
+                    response = weather_view(request)
+
+                self.assertContains(
+                    response,
+                    "The weather service returned invalid data. Please try again later.",
+                )
+                self.assertNotContains(response, "Could not find that city")
