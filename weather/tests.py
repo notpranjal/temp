@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.core.cache import caches
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from requests import Response
@@ -125,3 +126,44 @@ class WeatherResultsTests(SimpleTestCase):
                     "The weather service returned invalid data. Please try again later.",
                 )
                 self.assertNotContains(response, "Could not find that city")
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={
+            "default": {
+                "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                "LOCATION": "weather-results-cache-test",
+            }
+        },
+    )
+    def test_live_cache_is_case_insensitive_and_excludes_sample_data(self):
+        test_cache = caches["default"]
+        test_cache.clear()
+        self.addCleanup(test_cache.clear)
+        live_weather = {
+            "city": "Chennai",
+            "temp": 30,
+            "condition": "Clear",
+            "humidity": 75,
+            "wind_speed": 4,
+            "icon": "01d",
+        }
+        with patch(
+            "weather.views.fetch_weather_for_city", return_value=live_weather
+        ) as fetch:
+            sample_request = self.requests.get(
+                reverse("home"), {"city": "Chennai", "mock": "on"}
+            )
+            sample = weather_view(sample_request)
+            self.assertContains(sample, "Sample weather data")
+            self.assertIsNone(test_cache.get("weather:chennai"))
+            fetch.assert_not_called()
+
+            for city in ("Chennai", "chennai"):
+                request = self.requests.get(reverse("home"), {"city": city})
+                response = weather_view(request)
+                self.assertContains(response, "<h2>Chennai</h2>", html=True)
+                self.assertNotContains(response, "Sample weather data")
+
+        fetch.assert_called_once_with("Chennai")
+        self.assertEqual(test_cache.get("weather:chennai"), live_weather)
