@@ -6,6 +6,7 @@ import requests
 import random
 import json
 from datetime import datetime, timedelta
+from hashlib import sha256
 
 
 def fetch_weather_for_city(city_name: str):
@@ -85,7 +86,8 @@ def weather_view(request):
         if use_mock:
             weather_data, hourly_labels, hourly_temps = build_mock(city)
         else:
-            cache_key = f'weather:{city.lower()}'
+            city_digest = sha256(city.lower().encode('utf-8')).hexdigest()
+            cache_key = f'weather:{city_digest}'
             weather_data = cache.get(cache_key)
             if not weather_data:
                 try:

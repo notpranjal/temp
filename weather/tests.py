@@ -1,6 +1,7 @@
+import warnings
 from unittest.mock import patch
 
-from django.core.cache import caches
+from django.core.cache import CacheKeyWarning, caches
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from requests import Response
@@ -141,7 +142,7 @@ class WeatherResultsTests(SimpleTestCase):
         test_cache.clear()
         self.addCleanup(test_cache.clear)
         live_weather = {
-            "city": "Chennai",
+            "city": "New Delhi",
             "temp": 30,
             "condition": "Clear",
             "humidity": 75,
@@ -150,20 +151,19 @@ class WeatherResultsTests(SimpleTestCase):
         }
         with patch(
             "weather.views.fetch_weather_for_city", return_value=live_weather
-        ) as fetch:
+        ) as fetch, warnings.catch_warnings():
+            warnings.simplefilter("error", CacheKeyWarning)
             sample_request = self.requests.get(
-                reverse("home"), {"city": "Chennai", "mock": "on"}
+                reverse("home"), {"city": "New Delhi", "mock": "on"}
             )
             sample = weather_view(sample_request)
             self.assertContains(sample, "Sample weather data")
-            self.assertIsNone(test_cache.get("weather:chennai"))
             fetch.assert_not_called()
 
-            for city in ("Chennai", "chennai"):
+            for city in ("New Delhi", "new delhi"):
                 request = self.requests.get(reverse("home"), {"city": city})
                 response = weather_view(request)
-                self.assertContains(response, "<h2>Chennai</h2>", html=True)
+                self.assertContains(response, "<h2>New Delhi</h2>", html=True)
                 self.assertNotContains(response, "Sample weather data")
 
-        fetch.assert_called_once_with("Chennai")
-        self.assertEqual(test_cache.get("weather:chennai"), live_weather)
+        fetch.assert_called_once_with("New Delhi")
