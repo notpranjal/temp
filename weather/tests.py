@@ -167,3 +167,15 @@ class WeatherResultsTests(SimpleTestCase):
                 self.assertNotContains(response, "Sample weather data")
 
         fetch.assert_called_once_with("New Delhi")
+
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_snow_with_clouds_uses_snowy_theme(self):
+        weather = {"city": "Chennai", "condition": "Snow and Clouds"}
+        with patch("weather.views.fetch_weather_for_city", return_value=weather):
+            response = weather_view(self.requests.get(reverse("home"), {"city": "Chennai"}))
+
+        self.assertContains(response, 'class="theme-snowy"')

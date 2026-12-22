@@ -106,10 +106,10 @@ def weather_view(request):
     condition_text = (weather_data or {}).get('condition', '').lower()
     if 'rain' in condition_text or 'drizzle' in condition_text or 'thunder' in condition_text:
         theme = 'rainy'
-    elif 'cloud' in condition_text or 'overcast' in condition_text or 'mist' in condition_text or 'fog' in condition_text:
-        theme = 'cloudy'
     elif 'snow' in condition_text:
         theme = 'snowy'
+    elif 'cloud' in condition_text or 'overcast' in condition_text or 'mist' in condition_text or 'fog' in condition_text:
+        theme = 'cloudy'
     elif condition_text:
         theme = 'sunny'
 
