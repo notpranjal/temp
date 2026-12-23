@@ -10,6 +10,9 @@ class CityForm(forms.Form):
             'class': 'input-text'
         })
     )
+    def clean_city(self):
+        return ' '.join(self.cleaned_data['city'].split())
+
     mock = forms.BooleanField(
         label='Use mock data',
         required=False,

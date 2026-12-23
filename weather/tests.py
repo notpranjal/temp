@@ -179,3 +179,18 @@ class WeatherResultsTests(SimpleTestCase):
             response = weather_view(self.requests.get(reverse("home"), {"city": "Chennai"}))
 
         self.assertContains(response, 'class="theme-snowy"')
+
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_city_whitespace_is_normalized_before_lookup(self):
+        weather = {"city": "New Delhi", "condition": "Clear"}
+        with patch("weather.views.fetch_weather_for_city", return_value=weather) as fetch:
+            response = weather_view(
+                self.requests.get(reverse("home"), {"city": " New   Delhi "})
+            )
+
+        self.assertContains(response, "<h2>New Delhi</h2>", html=True)
+        fetch.assert_called_once_with("New Delhi")
