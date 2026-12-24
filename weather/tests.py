@@ -5,6 +5,7 @@ from django.core.cache import CacheKeyWarning, caches
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from requests import Response
+from requests.exceptions import Timeout
 
 from .views import weather_view
 
@@ -194,3 +195,15 @@ class WeatherResultsTests(SimpleTestCase):
 
         self.assertContains(response, "<h2>New Delhi</h2>", html=True)
         fetch.assert_called_once_with("New Delhi")
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_weather_timeout_displays_network_error(self):
+        request = self.requests.get(reverse("home"), {"city": "Chennai"})
+        with patch("weather.views.requests.get", side_effect=Timeout):
+            response = weather_view(request)
+
+        self.assertContains(response, "Network error while contacting the weather service.")
+        self.assertNotContains(response, "Could not find that city")
