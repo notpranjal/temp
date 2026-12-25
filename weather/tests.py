@@ -207,3 +207,14 @@ class WeatherResultsTests(SimpleTestCase):
 
         self.assertContains(response, "Network error while contacting the weather service.")
         self.assertNotContains(response, "Could not find that city")
+
+
+    @override_settings(WEATHER_API_KEY="")
+    def test_city_length_limit_is_displayed_with_the_field(self):
+        request = self.requests.get(reverse("home"), {"city": "a" * 81})
+        response = weather_view(request)
+
+        self.assertContains(response, 'id="city-errors"')
+        self.assertContains(response, "at most 80 characters")
+        self.assertContains(response, 'aria-describedby="city-errors"')
+        self.assertNotContains(response, "Sample weather data")
