@@ -218,3 +218,21 @@ class WeatherResultsTests(SimpleTestCase):
         self.assertContains(response, "at most 80 characters")
         self.assertContains(response, 'aria-describedby="city-errors"')
         self.assertNotContains(response, "Sample weather data")
+
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                            "LOCATION": "weather-unicode-cache-test"}},
+    )
+    def test_unicode_casefolded_city_searches_share_cache(self):
+        test_cache = caches["default"]
+        test_cache.clear()
+        self.addCleanup(test_cache.clear)
+        weather = {"city": "Straße", "condition": "Clear"}
+        with patch("weather.views.fetch_weather_for_city", return_value=weather) as fetch:
+            for city in ("Straße", "STRASSE"):
+                response = weather_view(self.requests.get(reverse("home"), {"city": city}))
+                self.assertContains(response, "<h2>Straße</h2>", html=True)
+
+        fetch.assert_called_once_with("Straße")
