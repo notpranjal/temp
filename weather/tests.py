@@ -236,3 +236,27 @@ class WeatherResultsTests(SimpleTestCase):
                 self.assertContains(response, "<h2>Straße</h2>", html=True)
 
         fetch.assert_called_once_with("Straße")
+
+
+    @override_settings(WEATHER_API_KEY="test-key")
+    def test_successful_weather_response_is_normalized(self):
+        from .views import fetch_weather_for_city
+
+        upstream = Response()
+        upstream.status_code = 200
+        upstream._content = (
+            b'{"name":"Chennai","weather":[{"description":"light rain","icon":"10d"}],'
+            b'"main":{"temp":28.6,"humidity":82},"wind":{"speed":3.5}}'
+        )
+        with patch("weather.views.requests.get", return_value=upstream) as get:
+            weather = fetch_weather_for_city("Chennai")
+
+        self.assertEqual(weather, {
+            "city": "Chennai", "temp": 29, "condition": "Light Rain",
+            "humidity": 82, "wind_speed": 3.5, "icon": "10d",
+        })
+        get.assert_called_once_with(
+            "https://api.openweathermap.org/data/2.5/weather",
+            params={"q": "Chennai", "appid": "test-key", "units": "metric"},
+            timeout=10,
+        )
