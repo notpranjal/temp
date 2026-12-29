@@ -260,3 +260,20 @@ class WeatherResultsTests(SimpleTestCase):
             params={"q": "Chennai", "appid": "test-key", "units": "metric"},
             timeout=10,
         )
+
+
+    @override_settings(WEATHER_API_KEY="test-key")
+    def test_weather_response_defaults_missing_name_and_icon(self):
+        from .views import fetch_weather_for_city
+
+        upstream = Response()
+        upstream.status_code = 200
+        upstream._content = (
+            b'{"weather":[{"description":"clear sky"}],'
+            b'"main":{"temp":20,"humidity":50},"wind":{"speed":2}}'
+        )
+        with patch("weather.views.requests.get", return_value=upstream):
+            weather = fetch_weather_for_city("Chennai")
+
+        self.assertEqual(weather["city"], "Chennai")
+        self.assertEqual(weather["icon"], "")
