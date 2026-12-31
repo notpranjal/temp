@@ -277,3 +277,16 @@ class WeatherResultsTests(SimpleTestCase):
 
         self.assertEqual(weather["city"], "Chennai")
         self.assertEqual(weather["icon"], "")
+
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_weather_icon_is_decorative(self):
+        weather = {"city": "Chennai", "condition": "Clear", "icon": "01d"}
+        with patch("weather.views.fetch_weather_for_city", return_value=weather):
+            response = weather_view(self.requests.get(reverse("home"), {"city": "Chennai"}))
+
+        self.assertContains(response, '<img alt="" src="https://openweathermap.org/img/wn/01d@2x.png">', html=True)
+        self.assertContains(response, "Clear")
