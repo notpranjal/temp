@@ -305,3 +305,14 @@ class WeatherResultsTests(SimpleTestCase):
             '<div class="error" role="alert">Network error while contacting the weather service.</div>',
             html=True,
         )
+
+
+    @override_settings(WEATHER_API_KEY="")
+    def test_sample_chart_has_accessible_name(self):
+        response = weather_view(self.requests.get(reverse("home"), {"city": "Chennai"}))
+
+        self.assertContains(
+            response,
+            '<canvas id="tempChart" height="140" role="img" aria-label="Sample temperature trend"></canvas>',
+            html=True,
+        )
