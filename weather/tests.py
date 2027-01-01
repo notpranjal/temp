@@ -290,3 +290,18 @@ class WeatherResultsTests(SimpleTestCase):
 
         self.assertContains(response, '<img alt="" src="https://openweathermap.org/img/wn/01d@2x.png">', html=True)
         self.assertContains(response, "Clear")
+
+
+    @override_settings(
+        WEATHER_API_KEY="test-key",
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
+    )
+    def test_weather_service_errors_are_announced(self):
+        with patch("weather.views.requests.get", side_effect=Timeout):
+            response = weather_view(self.requests.get(reverse("home"), {"city": "Chennai"}))
+
+        self.assertContains(
+            response,
+            '<div class="error" role="alert">Network error while contacting the weather service.</div>',
+            html=True,
+        )
