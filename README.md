@@ -17,7 +17,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-3. Set your OpenWeather API key (PowerShell):
+3. Skip this step to try the app with sample data. For live weather, set your OpenWeather API key in PowerShell.
 
 ```powershell
 $env:OPENWEATHER_API_KEY = "YOUR_API_KEY_HERE"
@@ -32,15 +32,15 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-5. Open `http://127.0.0.1:8000/` and search for a city.
+5. Open [the app](http://127.0.0.1:8000/), enter a city such as Chennai, and click **Get Weather**.
+
+### Try sample weather
+
+Without an API key, the app automatically shows **Sample weather data** and a chart of simulated temperatures. If you already have a key, select **Use sample data** before clicking **Get Weather** to try the same demo without calling OpenWeatherMap.
 
 ### Notes
-- Caches each city result for 5 minutes using in-memory cache.
-- Handles invalid city names, network errors, and missing API key.
+- Caches live weather for each city in memory for 5 minutes.
+- Handles invalid city names and network errors.
 - Basic CSS is included in `static/css/styles.css`.
-
-
-
-Tip: pick a valid city name, for example "Chennai".
 
 Made with Django.
